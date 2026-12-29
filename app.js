@@ -80,6 +80,7 @@
 
   // App state
   let langPref = 'auto';
+  let entryLang = null;
   let currentLang = 'en';
   let soundEnabled = true;
   let theme = 'paper';
@@ -1297,7 +1298,7 @@
       opt.textContent = label;
       languageSelect.appendChild(opt);
     }
-    languageSelect.value = langPref;
+    languageSelect.value = entryLang || langPref;
   }
 
   function populateLevels() {
@@ -1313,9 +1314,9 @@
   }
 
   function applyLanguage() {
-    currentLang = langPref === 'auto'
+    currentLang = entryLang || (langPref === 'auto'
       ? detectLanguage(navigator.languages || [], navigator.language)
-      : (messages[langPref] ? langPref : 'en');
+      : (messages[langPref] ? langPref : 'en'));
     document.documentElement.lang = currentLang;
     document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     document.title = t('title');
@@ -1373,6 +1374,7 @@
   // Wire UI events
   function bindEvents() {
     languageSelect.addEventListener('change', () => {
+      entryLang = null;
       langPref = languageSelect.value;
       saveLocalState();
       applyLanguage();
@@ -1955,7 +1957,7 @@
   function handleUrlParams() {
     const params = new URLSearchParams(location.search);
     const qLang = params.get('lang');
-    if (qLang && messages[qLang]) langPref = qLang;
+    if (qLang && Object.hasOwn(messages, qLang)) entryLang = qLang;
 
     const hash = location.hash ? location.hash.slice(1) : '';
     if (hash) {
